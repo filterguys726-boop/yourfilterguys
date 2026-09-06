@@ -16,7 +16,13 @@ export default async function HomePage() {
     getCategories(),
     getProducts()
   ]);
-  const featured = products.slice(0, 6);
+  const featured = products
+    .filter((product) =>
+      product.variants.some(
+        (variant) => variant.active && variant.stockQuantity > 0
+      )
+    )
+    .slice(0, 6);
   const brands = Array.from(
     products.reduce((items, product) => {
       const brand = product.brand.trim();
@@ -125,7 +131,7 @@ export default async function HomePage() {
               <ArrowRight aria-hidden className="h-4 w-4" />
             </Link>
           </div>
-          <div data-reveal="fade-up" data-reveal-delay="1" className="mt-7">
+          <div className="mt-7">
             <FeaturedPartsSlider products={featured} />
           </div>
         </div>

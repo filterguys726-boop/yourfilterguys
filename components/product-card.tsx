@@ -46,11 +46,13 @@ function getInventoryLabel(product: CatalogProduct) {
 export function ProductCard({
   product,
   className = "",
-  quickAdd = false
+  quickAdd = false,
+  revealOnScroll = true
 }: {
   product: CatalogProduct;
   className?: string;
   quickAdd?: boolean;
+  revealOnScroll?: boolean;
 }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
@@ -70,7 +72,7 @@ export function ProductCard({
   return (
     <article
       className={`product-card-interactive surface flex h-full flex-col overflow-hidden ${className}`}
-      data-reveal="fade-up"
+      data-reveal={revealOnScroll ? "fade-up" : undefined}
     >
       <ProductCardGallery
         href={`/products/${product.slug}`}

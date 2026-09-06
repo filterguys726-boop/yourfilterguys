@@ -16,6 +16,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
     getCategories(),
     getProducts({ query })
   ]);
+  const sortedProducts = products.toSorted((productA, productB) => {
+    const isSoldOut = (product: (typeof products)[number]) => {
+      const activeVariants = product.variants.filter((variant) => variant.active);
+      return (
+        activeVariants.length === 0 ||
+        !activeVariants.some(
+          (variant) => variant.stockQuantity > 0 || variant.backorderAllowed
+        )
+      );
+    };
+
+    return Number(isSoldOut(productA)) - Number(isSoldOut(productB));
+  });
 
   return (
     <div className="bg-paper">
@@ -60,9 +73,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       </section>
 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-        {products.length ? (
+        {sortedProducts.length ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {products.map((product) => (
+            {sortedProducts.map((product) => (
               <ProductCard key={product.id} product={product} quickAdd />
             ))}
           </div>

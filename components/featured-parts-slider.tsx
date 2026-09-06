@@ -3,7 +3,7 @@
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import type { CatalogProduct } from "@/lib/types";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 
 export function FeaturedPartsSlider({
   products
@@ -11,6 +11,29 @@ export function FeaturedPartsSlider({
   products: CatalogProduct[];
 }) {
   const sliderRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const slider = sliderRef.current;
+
+    if (!slider) {
+      return;
+    }
+
+    function keepVerticalScrollMoving(event: WheelEvent) {
+      if (Math.abs(event.deltaY) <= Math.abs(event.deltaX)) {
+        return;
+      }
+
+      event.preventDefault();
+      window.scrollBy({ top: event.deltaY });
+    }
+
+    slider.addEventListener("wheel", keepVerticalScrollMoving, {
+      passive: false
+    });
+
+    return () => slider.removeEventListener("wheel", keepVerticalScrollMoving);
+  }, []);
 
   function move(direction: "prev" | "next") {
     const slider = sliderRef.current;
@@ -40,7 +63,12 @@ export function FeaturedPartsSlider({
             data-featured-card
             className="min-w-[84%] snap-center sm:min-w-[430px] lg:min-w-[460px]"
           >
-            <ProductCard product={product} className="shadow-panel" quickAdd />
+            <ProductCard
+              product={product}
+              className="shadow-panel"
+              quickAdd
+              revealOnScroll={false}
+            />
           </div>
         ))}
       </div>
