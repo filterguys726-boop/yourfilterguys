@@ -2,21 +2,27 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { ProductCard } from "@/components/product-card";
 import { getCategories, getProducts } from "@/lib/catalog";
+import { getStorefrontGroup, storefrontGroups } from "@/lib/storefront-groups";
 
 type ProductsPageProps = {
   searchParams?: Promise<{
     q?: string;
+    group?: string;
   }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
   const query = params?.q ?? "";
+  const group = storefrontGroups.find((item) => item.slug === params?.group);
   const [categories, products] = await Promise.all([
     getCategories(),
     getProducts({ query })
   ]);
-  const sortedProducts = products.toSorted((productA, productB) => {
+  const matchingProducts = group
+    ? products.filter((product) => getStorefrontGroup(product) === group.slug)
+    : products;
+  const sortedProducts = matchingProducts.toSorted((productA, productB) => {
     const isSoldOut = (product: (typeof products)[number]) => {
       const activeVariants = product.variants.filter((variant) => variant.active);
       return (
@@ -35,8 +41,9 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
           <p className="text-sm font-black uppercase text-shopred">Catalog</p>
-          <h1 className="mt-2 text-4xl font-black text-ink">Products</h1>
+          <h1 className="mt-2 text-4xl font-black text-ink">{group?.name ?? "Products"}</h1>
           <form className="mt-6 flex max-w-2xl flex-col gap-3 sm:flex-row">
+            {group && <input type="hidden" name="group" value={group.slug} />}
             <label className="relative flex-1">
               <Search
                 aria-hidden

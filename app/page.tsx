@@ -9,13 +9,11 @@ import {
   Wrench
 } from "lucide-react";
 import { FeaturedPartsSlider } from "@/components/featured-parts-slider";
-import { getCategories, getProducts } from "@/lib/catalog";
+import { getProducts } from "@/lib/catalog";
+import { storefrontGroups } from "@/lib/storefront-groups";
 
 export default async function HomePage() {
-  const [categories, products] = await Promise.all([
-    getCategories(),
-    getProducts()
-  ]);
+  const products = await getProducts();
   const featured = products
     .filter((product) =>
       product.variants.some(
@@ -137,6 +135,44 @@ export default async function HomePage() {
         </div>
       </section>
 
+      <section className="border-b border-slate-200 bg-white">
+        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
+          <div data-reveal="fade-up" className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-black uppercase text-electric">
+                Shop by category
+              </p>
+              <h2 className="mt-2 text-3xl font-black text-ink">
+                Service parts organized for quick buying
+              </h2>
+            </div>
+            <Link href="/products" className="button-secondary w-fit">
+              All products
+              <ArrowRight aria-hidden className="h-4 w-4" />
+            </Link>
+          </div>
+          <div className="mt-7 grid gap-4 md:grid-cols-3">
+            {storefrontGroups.map((category) => (
+              <Link
+                key={category.slug}
+                href={`/products?group=${category.slug}`}
+                className="surface p-5 transition hover:-translate-y-0.5 hover:shadow-panel"
+                data-reveal="fade-up"
+              >
+                <p className="text-xl font-black text-ink">{category.name}</p>
+                <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
+                  {category.description}
+                </p>
+                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-electric">
+                  Browse
+                  <ArrowRight aria-hidden className="h-4 w-4" />
+                </span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {brands.length ? (
         <section className="border-b border-slate-200 bg-paper">
           <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
@@ -176,44 +212,6 @@ export default async function HomePage() {
           </div>
         </section>
       ) : null}
-
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
-          <div data-reveal="fade-up" className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <p className="text-sm font-black uppercase text-electric">
-                Shop by category
-              </p>
-              <h2 className="mt-2 text-3xl font-black text-ink">
-                Service parts organized for quick buying
-              </h2>
-            </div>
-            <Link href="/products" className="button-secondary w-fit">
-              All products
-              <ArrowRight aria-hidden className="h-4 w-4" />
-            </Link>
-          </div>
-          <div className="mt-7 grid gap-4 md:grid-cols-3">
-            {categories.map((category) => (
-              <Link
-                key={category.id}
-                href={`/category/${category.slug}`}
-                className="surface p-5 transition hover:-translate-y-0.5 hover:shadow-panel"
-                data-reveal="fade-up"
-              >
-                <p className="text-xl font-black text-ink">{category.name}</p>
-                <p className="mt-2 min-h-12 text-sm leading-6 text-slate-600">
-                  {category.description}
-                </p>
-                <span className="mt-5 inline-flex items-center gap-2 text-sm font-bold text-electric">
-                  Browse
-                  <ArrowRight aria-hidden className="h-4 w-4" />
-                </span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
 
       <section className="bg-[radial-gradient(circle_at_82%_12%,rgba(198,149,44,0.22),transparent_28%),linear-gradient(135deg,#0b1322_0%,#173f6d_58%,#111827_100%)] text-white">
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_.9fr] lg:px-8">
