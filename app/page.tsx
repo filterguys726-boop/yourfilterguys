@@ -81,8 +81,8 @@ export default async function HomePage() {
             </p>
             <div data-enter="up" data-enter-delay="2">
               <h1 className="brand-condensed hero-headline-shadow mt-5 max-w-3xl text-5xl uppercase leading-[0.92] sm:text-6xl lg:text-7xl">
-                <span className="block text-white">Filters &amp; diesel parts.</span>
-                <span className="mt-2 block text-shopred">We&apos;ve got you covered.</span>
+                <span className="block text-[clamp(1.25rem,7.2vw,2.25rem)] text-white sm:text-5xl lg:text-6xl">FIND YOUR DIESEL PART.</span>
+                <span className="mt-2 block text-shopred">FAST.</span>
               </h1>
             </div>
             <p data-enter="up" data-enter-delay="3" className="mt-5 max-w-3xl text-xl leading-8 text-slate-200 sm:text-2xl sm:leading-9">
