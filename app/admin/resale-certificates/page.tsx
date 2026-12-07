@@ -40,16 +40,29 @@ export default async function AdminResaleCertificates({ searchParams }: { search
             <h2 className="break-words text-lg font-black text-ink">{entry.business_name}</h2>
             <p className="break-all text-sm text-slate-600">{entry.customer_email} · {certificateLabels[entry.status]}</p>
             <a className="mt-3 inline-block font-bold text-electric underline" href={"/api/resale-certificates/" + entry.id}>Download certificate</a>
-            <form action={reviewCertificate} className="mt-4 flex flex-wrap gap-3">
-              <input type="hidden" name="id" value={entry.id} />
+            <div className="mt-4 grid gap-3">
               {entry.status === "pending" ? (
                 <>
-                  <label className="flex w-full items-center gap-2 text-sm"><input type="checkbox" name="verified" />I verified the permit and reviewed the signed certificate and its coverage.</label>
-                  <button className="button-primary" type="submit" name="decision" value="approved">Approve certificate</button>
-                  <button className="button-secondary" type="submit" name="decision" value="correction">Mark as needing correction</button>
+                  <form action={reviewCertificate} className="grid justify-items-start gap-3">
+                    <input type="hidden" name="id" value={entry.id} />
+                    <input type="hidden" name="decision" value="approved" />
+                    <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="verified" required />I verified the permit and reviewed the signed certificate and its coverage.</label>
+                    <button className="button-primary" type="submit">Approve certificate</button>
+                  </form>
+                  <form action={reviewCertificate}>
+                    <input type="hidden" name="id" value={entry.id} />
+                    <input type="hidden" name="decision" value="correction" />
+                    <button className="button-secondary" type="submit">Mark as needing correction</button>
+                  </form>
                 </>
-              ) : <button type="submit" name="decision" value="revoked" className="button-secondary">Revoke approval</button>}
-            </form>
+              ) : (
+                <form action={reviewCertificate}>
+                  <input type="hidden" name="id" value={entry.id} />
+                  <input type="hidden" name="decision" value="revoked" />
+                  <button type="submit" className="button-secondary">Revoke approval</button>
+                </form>
+              )}
+            </div>
           </article>
         ))}
       </div>
