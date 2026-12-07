@@ -4,6 +4,7 @@ import { CartProvider } from "@/components/cart-provider";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import { MotionController } from "@/components/motion-controller";
+import { StorefrontAnalytics } from "@/components/storefront-analytics";
 import { brand } from "@/lib/brand";
 
 export const metadata: Metadata = {
@@ -51,6 +52,7 @@ export default function RootLayout({
           <main className="min-h-screen">{children}</main>
           <SiteFooter />
         </CartProvider>
+        <StorefrontAnalytics />
       </body>
     </html>
   );
