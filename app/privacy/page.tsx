@@ -19,6 +19,7 @@ export default function PrivacyPage() {
         <PolicyList
           items={[
             "Contact information such as name, email address, phone number, and shipping address.",
+            "Part requests include the contact detail and part description you provide, plus your VIN if you choose to enter it. We use these details to help identify the part and reply to your request.",
             "Order details such as products purchased, SKUs, quantities, payment status, shipping status, and order history.",
             "Account information created through Supabase Auth, including login email and profile details you choose to provide.",
             "Technical information such as device, browser, approximate location, and site usage data that helps us operate and improve the website."
