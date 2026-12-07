@@ -2,12 +2,14 @@ import Link from "next/link";
 import {
   ArrowRight,
   BadgeCheck,
+  Package,
   PackageCheck,
   Search,
   ShieldCheck,
   Truck,
   Wrench
 } from "lucide-react";
+import { PartRequestForm } from "@/components/part-request-form";
 import { FeaturedPartsSlider } from "@/components/featured-parts-slider";
 import { getProducts } from "@/lib/catalog";
 import { storefrontGroups } from "@/lib/storefront-groups";
@@ -243,62 +245,26 @@ export default async function HomePage() {
         </section>
       ) : null}
 
-      <section className="bg-[radial-gradient(circle_at_82%_12%,rgba(198,149,44,0.22),transparent_28%),linear-gradient(135deg,#0b1322_0%,#173f6d_58%,#111827_100%)] text-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 lg:grid-cols-[1fr_.9fr] lg:px-8">
-          <div data-reveal="fade-right" className="flex flex-col justify-center">
-            <p className="text-sm font-black uppercase text-amber-200">
-              Product confidence
-            </p>
-            <h2 className="mt-2 text-3xl font-black text-white">
-              Know before you buy.
-            </h2>
-            <p className="mt-4 max-w-2xl text-sm leading-6 text-slate-200">
-              Product pages keep part numbers, descriptions, inventory, and
-              shipping details visible where buyers make decisions.
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/contact" className="inline-flex items-center justify-center gap-2 rounded-md border border-white/25 bg-white/10 px-4 py-2 text-sm font-black text-white shadow-sm transition hover:bg-white/15 focus-ring">
-                Contact support
-              </Link>
-            </div>
-          </div>
-          <div data-reveal="fade-left" data-reveal-delay="1" className="grid gap-3 sm:grid-cols-2">
-            {[
-              {
-                icon: BadgeCheck,
-                title: "Part numbers",
-                text: "SKU and OE references stay visible where buyers make decisions."
-              },
-              {
-                icon: Wrench,
-                title: "Service details",
-                text: "Descriptions and product references are easy to review before checkout."
-              },
-              {
-                icon: PackageCheck,
-                title: "Stock status",
-                text: "Variant inventory shows whether an item is ready or backorderable."
-              },
-              {
-                icon: ShieldCheck,
-                title: "Secure checkout",
-                text: "Our secure checkout handles payments, tax, shipping, and receipts."
-              }
-            ].map((item) => (
-              <div
-                key={item.title}
-                className="rounded-lg border border-white/15 bg-white/10 p-5 shadow-sm backdrop-blur"
-              >
-                <item.icon aria-hidden className="h-5 w-5 text-amber-200" />
-                <p className="mt-3 font-black text-white">{item.title}</p>
-                <p className="mt-2 text-sm leading-6 text-slate-200">
-                  {item.text}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
+      <section aria-labelledby="request-a-part" className="bg-[radial-gradient(circle_at_82%_12%,rgba(198,149,44,0.22),transparent_28%),linear-gradient(135deg,#0b1322_0%,#173f6d_58%,#111827_100%)] text-white">
+        <PartRequestForm />
       </section>
+
+      <div aria-label="Shopping benefits" className="border-y border-[#29384b] bg-[#0d1524] text-white">
+        <ul className="mx-auto grid max-w-7xl grid-cols-3 divide-x divide-[#29384b] px-2 py-4 text-center">
+          {[
+            { icon: Truck, label: "Fast Shipping" },
+            { icon: Package, label: "In-Stock Parts" },
+            { icon: ShieldCheck, label: "Secure Checkout" }
+          ].map(({ icon: Icon, label }) => (
+            <li key={label} className="grid justify-items-center gap-1.5 px-1 text-xs font-extrabold sm:text-sm">
+              <span className="rounded-full border border-[#705723] p-2 text-[#f5bf36]">
+                <Icon aria-hidden className="h-6 w-6" />
+              </span>
+              {label}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   );
 }

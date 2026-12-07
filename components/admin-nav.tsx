@@ -3,6 +3,7 @@ import {
   Boxes,
   ClipboardList,
   LayoutDashboard,
+  MessagesSquare,
   PackagePlus,
   Users
 } from "lucide-react";
@@ -12,6 +13,7 @@ const items = [
   { href: "/admin", label: "Dashboard", icon: LayoutDashboard },
   { href: "/admin/products", label: "Products", icon: PackagePlus },
   { href: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { href: "/admin/part-requests", label: "Part Requests", icon: MessagesSquare },
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/inventory", label: "Inventory", icon: Boxes }
 ];
