@@ -47,23 +47,34 @@ export function ProductCard({
   product,
   className = "",
   quickAdd = false,
-  revealOnScroll = true
+  revealOnScroll = true,
+  inStockOnly = false,
+  partNumber
 }: {
   product: CatalogProduct;
   className?: string;
   quickAdd?: boolean;
   revealOnScroll?: boolean;
+  inStockOnly?: boolean;
+  partNumber?: string;
 }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
-  const lowestPrice = getLowestPrice(product);
   const quickAddVariant = product.variants
     .filter(
       (variant) =>
         variant.active &&
-        (variant.stockQuantity > 0 || variant.backorderAllowed)
+        (inStockOnly
+          ? variant.stockQuantity > 0 && variant.priceCents > 0
+          : variant.stockQuantity > 0 || variant.backorderAllowed)
     )
     .sort((variantA, variantB) => variantA.priceCents - variantB.priceCents)[0];
+  const featuredVariant = inStockOnly ? quickAddVariant : undefined;
+  const lowestPrice = featuredVariant?.priceCents ?? getLowestPrice(product);
+  const featuredPartNumber =
+    partNumber && product.variants.filter((variant) => variant.active).length === 1
+      ? partNumber
+      : undefined;
   const gallery =
     product.imageGallery?.length
       ? product.imageGallery
@@ -93,13 +104,18 @@ export function ProductCard({
           <p className="line-clamp-2 text-sm leading-6 text-slate-600">
             {product.shortDescription}
           </p>
+          {featuredVariant ? (
+            <p className="break-words text-sm font-semibold text-ink">
+              {featuredPartNumber ? "Part number" : "SKU"}: {featuredPartNumber ?? featuredVariant.sku}
+            </p>
+          ) : null}
         </div>
 
         <div className="mt-auto grid gap-3">
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-1 text-bay">
               <PackageCheck aria-hidden className="h-3.5 w-3.5" />
-              {getInventoryLabel(product)}
+              {featuredVariant ? `${featuredVariant.stockQuantity} in stock` : getInventoryLabel(product)}
             </span>
             {product.fitmentEnabled && product.fitment.length > 0 ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-electric">
@@ -110,7 +126,7 @@ export function ProductCard({
           </div>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-slate-500">
-              {lowestPrice === null ? "Price" : "From"}{" "}
+              {featuredVariant ? "" : lowestPrice === null ? "Price " : "From "}
               <span className="text-lg font-black text-ink">
                 {lowestPrice === null ? "pending" : formatMoney(lowestPrice)}
               </span>

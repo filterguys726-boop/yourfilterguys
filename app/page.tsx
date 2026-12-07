@@ -12,15 +12,34 @@ import { FeaturedPartsSlider } from "@/components/featured-parts-slider";
 import { getProducts } from "@/lib/catalog";
 import { storefrontGroups } from "@/lib/storefront-groups";
 
+const dd15Picks = [
+  { slug: "oil-filter", partNumber: "A4731800909" },
+  { slug: "diesel-filter", partNumber: "A4720921705 / FK11011" },
+  { slug: "pipe-oil-filter", partNumber: "A4721860095 / A4731800909" },
+  { slug: "inlet", partNumber: "EA0101531928" },
+  { slug: "detroitdieselwaterpumpra4722001001", partNumber: "RA4722001001" },
+  { slug: "det-gasket", partNumber: "A4720780480" }
+];
+const dd15PartNumbers = Object.fromEntries(
+  dd15Picks.map(({ slug, partNumber }) => [slug, partNumber])
+);
+
 export default async function HomePage() {
   const products = await getProducts();
-  const featured = products
-    .filter((product) =>
-      product.variants.some(
-        (variant) => variant.active && variant.stockQuantity > 0
-      )
+  const inStock = products.filter((product) =>
+    product.active &&
+    product.inventoryBehavior !== "sold_out" &&
+    product.variants.some((variant) =>
+      variant.active && variant.stockQuantity > 0 && variant.priceCents > 0
     )
-    .slice(0, 6);
+  );
+  const productsBySlug = new Map(inStock.map((product) => [product.slug, product]));
+  const featuredDd15 = dd15Picks.flatMap(({ slug }) => {
+    const product = productsBySlug.get(slug);
+    const details = product ? [product.name, product.shortDescription, product.description].join(" ") : "";
+    return product && /\bDD[ -]?15\b/i.test(details) ? [product] : [];
+  });
+  const featured = featuredDd15.length ? featuredDd15 : inStock.slice(0, 6);
   const brands = Array.from(
     products.reduce((items, product) => {
       const brand = product.brand.trim();
@@ -129,7 +148,7 @@ export default async function HomePage() {
             <div>
               <p className="text-sm font-black uppercase text-bay">Inventory</p>
               <h2 className="mt-2 text-3xl font-black text-ink">
-                Featured parts
+                {featuredDd15.length ? "Popular DD15 Parts, In Stock" : "Featured parts"}
               </h2>
             </div>
             <Link href="/products" className="button-primary w-fit">
@@ -138,7 +157,7 @@ export default async function HomePage() {
             </Link>
           </div>
           <div className="mt-7">
-            <FeaturedPartsSlider products={featured} />
+            <FeaturedPartsSlider products={featured} partNumbers={dd15PartNumbers} />
           </div>
         </div>
       </section>

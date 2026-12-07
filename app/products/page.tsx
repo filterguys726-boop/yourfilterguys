@@ -1,19 +1,21 @@
 import Link from "next/link";
 import { Search } from "lucide-react";
+import { brand } from "@/lib/brand";
 import { ProductCard } from "@/components/product-card";
 import { getCategories, getProducts } from "@/lib/catalog";
 import { getStorefrontGroup, storefrontGroups } from "@/lib/storefront-groups";
 
 type ProductsPageProps = {
   searchParams?: Promise<{
-    q?: string;
+    q?: string | string[];
     group?: string;
   }>;
 };
 
 export default async function ProductsPage({ searchParams }: ProductsPageProps) {
   const params = await searchParams;
-  const query = params?.q ?? "";
+  const rawQuery = params?.q;
+  const query = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery) ?? "";
   const group = storefrontGroups.find((item) => item.slug === params?.group);
   const [categories, products] = await Promise.all([
     getCategories(),
@@ -92,6 +94,19 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
             <p className="mt-2 text-sm text-slate-600">
               Try a different part number, vehicle, or category.
             </p>
+            {query.trim() && (
+              <div className="mt-5">
+                <p className="mb-3 text-sm font-bold text-ink">
+                  Can’t find your part? We can help.
+                </p>
+                <a
+                  className="button-primary"
+                  href={`mailto:${brand.supportEmail}?subject=${encodeURIComponent("Help finding a part")}&body=${encodeURIComponent(`Hi The Filter Guys, I’m looking for this part:\r\n\r\n${query}`)}`}
+                >
+                  Email us about this part
+                </a>
+              </div>
+            )}
           </div>
         )}
       </section>
