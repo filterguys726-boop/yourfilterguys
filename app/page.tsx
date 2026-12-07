@@ -1,10 +1,13 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  BadgeCheck,
   Package,
+  PackageCheck,
   Search,
   ShieldCheck,
-  Truck
+  Truck,
+  Wrench
 } from "lucide-react";
 import { PartRequestForm } from "@/components/part-request-form";
 import { FeaturedPartsSlider } from "@/components/featured-parts-slider";
