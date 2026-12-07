@@ -36,7 +36,7 @@ export function PartRequestForm() {
     <div className="mx-auto max-w-[800px] px-4 py-6 sm:px-8">
       <h2 id="request-a-part" className="text-2xl font-black tracking-tight">REQUEST A PART</h2>
       <p className="mt-2 text-sm text-slate-200">Tell us what you need and how to reach you.</p>
-      <form className="mt-4 grid gap-3" onSubmit={submit}>
+      <form method="post" action="/api/part-requests" className="mt-4 grid gap-3" onSubmit={submit}>
         <label className="grid gap-1.5 text-sm font-bold">
           Email or phone number
           <input name="contact" type="text" autoCapitalize="none" spellCheck={false} className={inputStyle} placeholder="Enter either one" maxLength={254} required />
