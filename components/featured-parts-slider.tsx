@@ -6,9 +6,11 @@ import type { CatalogProduct } from "@/lib/types";
 import { useEffect, useRef } from "react";
 
 export function FeaturedPartsSlider({
-  products
+  products,
+  partNumbers = {}
 }: {
   products: CatalogProduct[];
+  partNumbers?: Record<string, string>;
 }) {
   const sliderRef = useRef<HTMLDivElement>(null);
 
@@ -67,6 +69,8 @@ export function FeaturedPartsSlider({
               product={product}
               className="shadow-panel"
               quickAdd
+              inStockOnly
+              partNumber={partNumbers[product.slug]}
               revealOnScroll={false}
             />
           </div>
