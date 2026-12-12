@@ -22,8 +22,10 @@ function getLowestPrice(product: CatalogProduct) {
   return prices.length ? Math.min(...prices) : null;
 }
 
-function getInventoryLabel(product: CatalogProduct) {
-  const activeVariants = product.variants.filter((variant) => variant.active);
+function getInventoryLabel(product: CatalogProduct, matchedVariantId?: string) {
+  const activeVariants = product.variants.filter((variant) =>
+    variant.active && (!matchedVariantId || variant.id === matchedVariantId)
+  );
 
   if (!activeVariants.length) {
     return "Setup needed";
@@ -49,7 +51,9 @@ export function ProductCard({
   quickAdd = false,
   revealOnScroll = true,
   inStockOnly = false,
-  partNumber
+  partNumber,
+  matchedPartNumbers = [],
+  matchedVariantId
 }: {
   product: CatalogProduct;
   className?: string;
@@ -57,20 +61,27 @@ export function ProductCard({
   revealOnScroll?: boolean;
   inStockOnly?: boolean;
   partNumber?: string;
+  matchedPartNumbers?: string[];
+  matchedVariantId?: string;
 }) {
   const { addItem } = useCart();
   const [added, setAdded] = useState(false);
+  const matchedVariant = product.variants.find(
+    (variant) => variant.active && variant.id === matchedVariantId
+  );
   const quickAddVariant = product.variants
     .filter(
       (variant) =>
         variant.active &&
+        (!matchedVariantId || variant.id === matchedVariantId) &&
         (inStockOnly
           ? variant.stockQuantity > 0 && variant.priceCents > 0
           : variant.stockQuantity > 0 || variant.backorderAllowed)
     )
     .sort((variantA, variantB) => variantA.priceCents - variantB.priceCents)[0];
   const featuredVariant = inStockOnly ? quickAddVariant : undefined;
-  const lowestPrice = featuredVariant?.priceCents ?? getLowestPrice(product);
+  const lowestPrice =
+    matchedVariant?.priceCents ?? featuredVariant?.priceCents ?? getLowestPrice(product);
   const featuredPartNumber =
     partNumber && product.variants.filter((variant) => variant.active).length === 1
       ? partNumber
@@ -104,7 +115,11 @@ export function ProductCard({
           <p className="line-clamp-2 text-sm leading-6 text-slate-600">
             {product.shortDescription}
           </p>
-          {featuredVariant ? (
+          {matchedPartNumbers.length ? (
+            <p className="break-words text-sm font-semibold text-ink">
+              {matchedPartNumbers.length === 1 ? "Part number" : "Part numbers"}: {matchedPartNumbers.join(" / ")}
+            </p>
+          ) : featuredVariant ? (
             <p className="break-words text-sm font-semibold text-ink">
               {featuredPartNumber ? "Part number" : "SKU"}: {featuredPartNumber ?? featuredVariant.sku}
             </p>
@@ -115,7 +130,7 @@ export function ProductCard({
           <div className="flex flex-wrap gap-2 text-xs font-semibold">
             <span className="inline-flex items-center gap-1 rounded-md bg-teal-50 px-2 py-1 text-bay">
               <PackageCheck aria-hidden className="h-3.5 w-3.5" />
-              {featuredVariant ? `${featuredVariant.stockQuantity} in stock` : getInventoryLabel(product)}
+              {featuredVariant ? `${featuredVariant.stockQuantity} in stock` : getInventoryLabel(product, matchedVariantId)}
             </span>
             {product.fitmentEnabled && product.fitment.length > 0 ? (
               <span className="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2 py-1 text-electric">
@@ -126,7 +141,7 @@ export function ProductCard({
           </div>
           <div className="flex items-center justify-between gap-3">
             <p className="text-sm text-slate-500">
-              {featuredVariant ? "" : lowestPrice === null ? "Price " : "From "}
+              {featuredVariant || matchedVariant ? "" : lowestPrice === null ? "Price " : "From "}
               <span className="text-lg font-black text-ink">
                 {lowestPrice === null ? "pending" : formatMoney(lowestPrice)}
               </span>
