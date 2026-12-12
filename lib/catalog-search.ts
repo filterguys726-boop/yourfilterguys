@@ -2,7 +2,7 @@ import type { CatalogProduct } from "./types";
 
 type SearchableProduct = Pick<
   CatalogProduct,
-  "sku" | "name" | "brand" | "shortDescription" | "category" | "fitmentEnabled" | "fitment" | "variants"
+  "sku" | "name" | "brand" | "shortDescription" | "description" | "category" | "fitmentEnabled" | "fitment" | "variants"
 >;
 
 const literal = (value: string) => value.trim().toLowerCase();
@@ -14,10 +14,26 @@ function exactRank(candidate: string, query: string, compactQuery: string) {
   return compactPartNumber(candidate) === compactQuery ? 1 : 0;
 }
 
+function getProductPartNumbers(product: SearchableProduct) {
+  const labeledNumbers = [
+    ...`${product.shortDescription}\n${product.description}`.matchAll(
+      /(?:^|[^a-z0-9])(?:(?:manufacturer|oem|oe)\s+)?part\s+number\s*:\s*([a-z0-9]+(?:[\p{Pd}−][a-z0-9]+)*)/giu
+    )
+  ].map((m) => m[1]);
+  const titleNumbers = (product.name.match(/[a-z0-9]+(?:[\p{Pd}−][a-z0-9]+)*/giu) ?? [])
+    .filter((token) => /[a-z]/i.test(token) && (token.match(/\d/g)?.length ?? 0) >= 3);
+
+  return [...new Set([...labeledNumbers, ...titleNumbers, product.sku])];
+}
+
 export function getExactPartMatch(product: SearchableProduct, input: string) {
   const query = literal(input);
   const compactQuery = compactPartNumber(input);
-  const productRank = exactRank(product.sku, query, compactQuery);
+  const productCandidates = getProductPartNumbers(product).map((partNumber) => ({
+    partNumber,
+    rank: exactRank(partNumber, query, compactQuery)
+  }));
+  const productRank = productCandidates.reduce((best, candidate) => Math.max(best, candidate.rank), 0);
   const candidates = product.variants.filter((variant) => variant.active).map((variant) => ({
     variant,
     rank: exactRank(variant.sku, query, compactQuery)
@@ -28,7 +44,9 @@ export function getExactPartMatch(product: SearchableProduct, input: string) {
     ? candidates.filter((candidate) => candidate.rank === variantRank).map(({ variant }) => variant)
     : [];
   const partNumbers = [...new Set([
-    ...(productRank === rank && rank > 0 ? [product.sku] : []),
+    ...(rank > 0
+      ? productCandidates.filter((candidate) => candidate.rank === rank).map(({ partNumber }) => partNumber)
+      : []),
     ...matches.map((variant) => variant.sku)
   ])];
 
