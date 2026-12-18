@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { cache } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, BadgeCheck, Ruler, Truck } from "lucide-react";
@@ -6,6 +8,7 @@ import { FitmentTable } from "@/components/fitment-table";
 import { ProductGallery } from "@/components/product-gallery";
 import { getProductBySlug } from "@/lib/catalog";
 import { formatMoney } from "@/lib/format";
+import { getProductSearchDetails, serializeProductSchema } from "@/lib/product-search-metadata";
 
 type ProductPageProps = {
   params: Promise<{
@@ -13,9 +16,29 @@ type ProductPageProps = {
   }>;
 };
 
+const loadProduct = cache(getProductBySlug);
+
+export async function generateMetadata({ params }: ProductPageProps): Promise<Metadata> {
+  const { slug } = await params;
+  const product = await loadProduct(slug);
+  const details = product ? getProductSearchDetails(product) : null;
+  if (!details) return {};
+  return {
+    title: details.title,
+    description: details.description,
+    alternates: { canonical: details.url },
+    openGraph: {
+      title: details.title,
+      description: details.description,
+      url: details.url,
+      ...(details.schema ? { images: details.schema.image } : {})
+    }
+  };
+}
+
 export default async function ProductPage({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = await getProductBySlug(slug);
+  const product = await loadProduct(slug);
 
   if (!product) {
     notFound();
@@ -29,8 +52,10 @@ export default async function ProductPage({ params }: ProductPageProps) {
     ? product.imageGallery
     : [{ url: product.imageUrl, alt: product.imageAlt }];
 
+  const schema = getProductSearchDetails(product)?.schema;
   return (
     <div className="bg-paper">
+      {schema ? <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializeProductSchema(schema) }} /> : null}
       <section className="border-b border-slate-200 bg-white">
         <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
           <Link
