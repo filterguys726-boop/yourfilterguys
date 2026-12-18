@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search } from "lucide-react";
 import { brand } from "@/lib/brand";
 import { ProductCard } from "@/components/product-card";
+import { getExactPartMatch } from "@/lib/catalog-search";
 import { getCategories, getProducts } from "@/lib/catalog";
 import { getStorefrontGroup, storefrontGroups } from "@/lib/storefront-groups";
 
@@ -24,7 +25,12 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
   const matchingProducts = group
     ? products.filter((product) => getStorefrontGroup(product) === group.slug)
     : products;
-  const sortedProducts = matchingProducts.toSorted((productA, productB) => {
+  const results = matchingProducts.map((product) => ({
+    product,
+    match: getExactPartMatch(product, query)
+  }));
+  const sortedProducts = results.toSorted((a, b) => {
+    if (a.match.rank !== b.match.rank) return b.match.rank - a.match.rank;
     const isSoldOut = (product: (typeof products)[number]) => {
       const activeVariants = product.variants.filter((variant) => variant.active);
       return (
@@ -35,7 +41,7 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       );
     };
 
-    return Number(isSoldOut(productA)) - Number(isSoldOut(productB));
+    return Number(isSoldOut(a.product)) - Number(isSoldOut(b.product));
   });
 
   return (
@@ -84,8 +90,17 @@ export default async function ProductsPage({ searchParams }: ProductsPageProps) 
       <section className="mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8">
         {sortedProducts.length ? (
           <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {sortedProducts.map((product) => (
-              <ProductCard key={product.id} product={product} quickAdd />
+            {sortedProducts.map(({ product, match }) => (
+              <ProductCard
+                key={product.id}
+                product={product}
+                quickAdd={
+                  !match.rank || Boolean(match.variantId) ||
+                  product.variants.filter((variant) => variant.active).length === 1
+                }
+                matchedPartNumbers={match.partNumbers}
+                matchedVariantId={match.variantId}
+              />
             ))}
           </div>
         ) : (
