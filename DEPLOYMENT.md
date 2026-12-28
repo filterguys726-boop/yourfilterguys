@@ -140,3 +140,16 @@ Run through this before sharing with the client:
 - Vehicle fitment is disabled by default and can be enabled per product after
   verified application data has been added.
 - The app falls back to local sample products if Supabase is not configured.
+
+### Inventory alerts
+
+The admin Inventory tab includes active-variant stock alerts and an atomic add-stock action.
+Apply the inventory-alert migration before enabling dispatch. It starts with dispatch disabled
+and does not backfill existing sold-out inventory. Once the production worker is deployed,
+run `select inventory_alert_private.dispatch(true);` and confirm the matching pg_net response
+is HTTP 200 with configured=true, sent=0, failed=0. Then enable dispatch and schedule
+`select inventory_alert_private.dispatch(false);` every minute using Supabase Cron.
+The daily digest is created once per Pacific date at/after 8 AM.
+The worker uses existing Resend and ADMIN_ORDER_EMAIL configuration, not customer email addresses.
+For rollback, disable dispatch in inventory_alert_settings, unschedule the named job
+`filter-guys-inventory-alerts`, then revert the code. Keep outbox history and stock/order data.

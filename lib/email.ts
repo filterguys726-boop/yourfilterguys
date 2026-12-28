@@ -5,6 +5,7 @@ type SendEmailInput = {
   subject: string;
   html: string;
   text: string;
+  idempotencyKey?: string;
 };
 
 export async function sendTransactionalEmail(input: SendEmailInput) {
@@ -27,7 +28,8 @@ export async function sendTransactionalEmail(input: SendEmailInput) {
     method: "POST",
     headers: {
       Authorization: `Bearer ${resendApiKey}`,
-      "Content-Type": "application/json"
+      "Content-Type": "application/json",
+      ...(input.idempotencyKey ? {"Idempotency-Key":input.idempotencyKey} : {})
     },
     body: JSON.stringify({
       from: orderFromEmail,
