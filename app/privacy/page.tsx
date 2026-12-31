@@ -55,6 +55,11 @@ export default function PrivacyPage() {
           performance. Browser settings may allow you to block or delete cookies,
           but some store features may stop working correctly.
         </p>
+        <p>
+          We use Vercel Web Analytics to understand visits to public storefront
+          pages. You can exclude this browser in{" "}
+          <a href="/analytics-preferences" className="font-bold text-electric">analytics preferences</a>.
+        </p>
       </PolicySection>
 
       <PolicySection title="Your Choices">
