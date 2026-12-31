@@ -20,6 +20,7 @@ export default function PrivacyPage() {
           items={[
             "Contact information such as name, email address, phone number, and shipping address.",
             "Part requests include the contact detail and part description you provide, plus your VIN if you choose to enter it. We use these details to help identify the part and reply to your request.",
+            "If you submit a resale certificate, we retain it on file and use it to verify resale eligibility and support required tax records.",
             "Order details such as products purchased, SKUs, quantities, payment status, shipping status, and order history.",
             "Account information created through Supabase Auth, including login email and profile details you choose to provide.",
             "Technical information such as device, browser, approximate location, and site usage data that helps us operate and improve the website."

@@ -1,11 +1,12 @@
 import Link from "next/link";
-import { ClipboardList, LayoutDashboard, UserRound } from "lucide-react";
+import { ClipboardList, FileCheck2, LayoutDashboard, UserRound } from "lucide-react";
 import { LogoutButton } from "@/components/logout-button";
 
 const items = [
   { href: "/account", label: "Dashboard", icon: LayoutDashboard },
   { href: "/account/orders", label: "Orders", icon: ClipboardList },
-  { href: "/account/profile", label: "Profile", icon: UserRound }
+  { href: "/account/profile", label: "Profile", icon: UserRound },
+  { href: "/account/resale-certificate", label: "Resale Certificate", icon: FileCheck2 }
 ];
 
 export function AccountNav() {

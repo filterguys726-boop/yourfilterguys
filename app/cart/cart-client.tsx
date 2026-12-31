@@ -215,6 +215,12 @@ export function CartClient() {
               {error}
             </p>
           ) : null}
+          {items.length > 0 && (
+            <div className="mt-4 border-t border-slate-200 pt-3 text-sm">
+              <Link href="/account/resale-certificate" className="font-bold text-electric underline">Buying for resale?</Link>
+              <p className="mt-1 text-xs text-slate-600">Submit your certificate and contact us before paying for a resale order.</p>
+            </div>
+          )}
           <button
             type="button"
             className="button-primary mt-5 w-full"
