@@ -1,3 +1,4 @@
+import { matchesCatalogQuery } from "@/lib/catalog-search";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import { isMissingFitmentEnabledColumn } from "@/lib/supabase-errors";
 import { sampleCategories, sampleProducts } from "@/lib/sample-catalog";
@@ -152,31 +153,10 @@ async function getProductImagesByProductId(productIds: string[]) {
 }
 
 function filterSamples(options?: { categorySlug?: string; query?: string }) {
-  const normalizedQuery = options?.query?.trim().toLowerCase();
-
-  return sampleProducts.filter((product) => {
-    const matchesCategory = options?.categorySlug
-      ? product.category.slug === options.categorySlug
-      : true;
-    const matchesQuery = normalizedQuery
-      ? [
-          product.name,
-          product.brand,
-          product.sku,
-          product.shortDescription,
-          product.category.name,
-          ...(product.fitmentEnabled ? product.fitment : []).map(
-            (fitment) =>
-              `${fitment.year} ${fitment.make} ${fitment.model} ${fitment.engine}`
-          )
-        ]
-          .join(" ")
-          .toLowerCase()
-          .includes(normalizedQuery)
-      : true;
-
-    return matchesCategory && matchesQuery;
-  });
+  return sampleProducts.filter((product) =>
+    (!options?.categorySlug || product.category.slug === options.categorySlug) &&
+    matchesCatalogQuery(product, options?.query ?? "")
+  );
 }
 
 export async function getCategories(): Promise<Category[]> {
@@ -263,24 +243,9 @@ export async function getProducts(options?: {
     mapProduct(product, imagesByProductId.get(product.id) ?? [])
   );
 
-  if (options?.query) {
-    const normalizedQuery = options.query.trim().toLowerCase();
-    return products.filter((product) =>
-      [
-        product.name,
-        product.brand,
-        product.sku,
-        product.shortDescription,
-        product.category.name,
-        ...(product.fitmentEnabled ? product.fitment : []).map(
-          (fitment) =>
-            `${fitment.year} ${fitment.make} ${fitment.model} ${fitment.engine}`
-        )
-      ]
-        .join(" ")
-        .toLowerCase()
-        .includes(normalizedQuery)
-    );
+  const query = options?.query;
+  if (query) {
+    return products.filter((product) => matchesCatalogQuery(product, query));
   }
 
   return products;
